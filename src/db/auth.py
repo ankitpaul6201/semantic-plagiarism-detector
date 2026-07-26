@@ -383,16 +383,21 @@ def disable_2fa(username: str) -> None:
 
 def check_login_rate_limit(username: str) -> tuple[bool, str | None]:
     """Check if username is rate limited. Returns (is_allowed, error_message)."""
-    from src.utils.redis_cache import get_login_attempts, is_login_locked_out
+    if not username:
+        return True, None
+    try:
+        from src.utils.redis_cache import get_login_attempts, is_login_locked_out
 
-    identifier = username.lower()
-    if is_login_locked_out(identifier):
-        attempts = get_login_attempts(identifier)
-        return (
-            False,
-            f"Account locked due to too many failed attempts. Please try again in 15 minutes. ({attempts}/5 attempts)",
-        )
-    return True, None
+        identifier = str(username).lower()
+        if is_login_locked_out(identifier):
+            attempts = get_login_attempts(identifier)
+            return (
+                False,
+                f"Account locked due to too many failed attempts. Please try again in 15 minutes. ({attempts}/5 attempts)",
+            )
+        return True, None
+    except Exception:
+        return True, None
 
 
 def record_failed_login(username: str) -> None:

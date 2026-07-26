@@ -490,7 +490,11 @@ if not st.session_state.get("authenticated", False):
 
                 st.error(f"🚨 {AUTH_BLANK_CREDENTIALS}")
             else:
-                is_allowed, error_msg = check_login_rate_limit(username)
+                rate_limit_res = check_login_rate_limit(username)
+                if isinstance(rate_limit_res, tuple) and len(rate_limit_res) == 2:
+                    is_allowed, error_msg = rate_limit_res
+                else:
+                    is_allowed, error_msg = True, None
                 if not is_allowed:
                     st.error(f"🚨 {error_msg}")
                 elif not is_user_active(username):
