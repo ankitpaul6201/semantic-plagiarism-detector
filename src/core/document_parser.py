@@ -366,8 +366,11 @@ def _is_blank_scanned_page(
         )
         return variance < variance_threshold
     except Exception as exc:
-        logger.error(f"[document_parser] Error checking blank page {page_index}: {exc}")
-        return False    pdf_bytes: bytes,
+        return False
+
+
+def _ocr_pdf_page(
+    pdf_bytes: bytes,
     page_index: int,
     *,
     dpi: int = DEFAULT_OCR_DPI,
@@ -458,7 +461,7 @@ def _parse_pdf_page(
 
     import pdfplumber
 
-try:
+    try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             page = pdf.pages[page_index]
 
@@ -501,7 +504,8 @@ try:
                     language=ocr_language,
                 )
 
-            return _clean_page_text(selected_text)    except OCRDependencyError:
+            return _clean_page_text(selected_text)
+    except OCRDependencyError:
         raise
     except Exception as exc:
         logger.error(f"[document_parser] Error parsing page {page_index}: {exc}")
