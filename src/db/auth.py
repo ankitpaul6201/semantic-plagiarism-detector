@@ -385,15 +385,6 @@ def check_login_rate_limit(username: str) -> tuple[bool, str | None]:
     """Check if username is rate limited. Returns (is_allowed, error_message)."""
     from src.utils.redis_cache import get_login_attempts, is_login_locked_out
 
-
-def add_user(username: str, password: str, role: str = "teacher") -> None:
-    """Insert a new user with an Argon2-hashed password."""
-    username = _validate_username(username)
-    password = _validate_password(password)
-    role = _validate_role(role)
-
-    hashed = _hash_password(password)
-
     identifier = username.lower()
     if is_login_locked_out(identifier):
         attempts = get_login_attempts(identifier)
