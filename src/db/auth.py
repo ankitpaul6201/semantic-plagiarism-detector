@@ -322,10 +322,11 @@ def verify_user(username: str, password: str) -> bool:
     Supports both Argon2 and legacy bcrypt hashes, automatically migrating 
     bcrypt hashes to Argon2 upon successful login.
     """
+    if not username or not password:
+        return False
     try:
         username = _validate_username(username)
-        password = _validate_password(password)
-    except ValueError:
+    except Exception:
         return False
 
     with _connect() as conn:

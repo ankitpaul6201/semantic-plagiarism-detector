@@ -499,40 +499,47 @@ if not st.session_state.get("authenticated", False):
                     st.error(f"🚨 {error_msg}")
                 elif not is_user_active(username):
                     st.error("🚨 Account suspended. Please contact your administrator.")
-                elif verify_user(username, password):
-                    role = get_user_role(username)
-                    if role is None:
-                        from src.errors import AUTH_ROLE_UNDETERMINED
-
-                        st.error(f"🚨 {AUTH_ROLE_UNDETERMINED}")
-                    else:
-                        clear_login_attempts(username)
-                        enabled, _ = get_2fa_status(username)
-                        if enabled:
-                            st.session_state.pending_2fa = True
-                            st.session_state.pending_username = username
-                            st.session_state.pending_role = role
-                            st.rerun()
-                        else:
-                            st.session_state.authenticated = True
-                            st.session_state.username = username
-                            st.session_state.role = role
-                            st.session_state.last_interaction = time.time()
-                            cache_session_state(SESSION_ID, "authenticated", True)
-                            cache_session_state(SESSION_ID, "username", username)
-                            cache_session_state(SESSION_ID, "role", role)
-                            cache_session_state(
-                                SESSION_ID, "last_interaction", time.time()
-                            )
-                            st.success(f"Welcome back, {role.capitalize()}!")
-                            st.success(f"✅ Welcome back, {role.capitalize()}!")
-                            st.rerun()
                 else:
-                    # Record failed login attempt
-                    record_failed_login(username)
-                    from src.errors import AUTH_INVALID_CREDENTIALS
+                    is_valid_user = False
+                    try:
+                        is_valid_user = verify_user(username, password)
+                    except Exception:
+                        is_valid_user = False
 
-                    st.error(f"🚨 {AUTH_INVALID_CREDENTIALS}")
+                    if is_valid_user:
+                        role = get_user_role(username)
+                        if role is None:
+                            from src.errors import AUTH_ROLE_UNDETERMINED
+
+                            st.error(f"🚨 {AUTH_ROLE_UNDETERMINED}")
+                        else:
+                            clear_login_attempts(username)
+                            enabled, _ = get_2fa_status(username)
+                            if enabled:
+                                st.session_state.pending_2fa = True
+                                st.session_state.pending_username = username
+                                st.session_state.pending_role = role
+                                st.rerun()
+                            else:
+                                st.session_state.authenticated = True
+                                st.session_state.username = username
+                                st.session_state.role = role
+                                st.session_state.last_interaction = time.time()
+                                cache_session_state(SESSION_ID, "authenticated", True)
+                                cache_session_state(SESSION_ID, "username", username)
+                                cache_session_state(SESSION_ID, "role", role)
+                                cache_session_state(
+                                    SESSION_ID, "last_interaction", time.time()
+                                )
+                                st.success(f"Welcome back, {role.capitalize()}!")
+                                st.success(f"✅ Welcome back, {role.capitalize()}!")
+                                st.rerun()
+                    else:
+                        # Record failed login attempt
+                        record_failed_login(username)
+                        from src.errors import AUTH_INVALID_CREDENTIALS
+
+                        st.error(f"🚨 {AUTH_INVALID_CREDENTIALS}")
 
     # ── SSO Sign-In Options ──────────────────────────────────────────────────
     st.markdown("---")
