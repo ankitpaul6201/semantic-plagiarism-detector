@@ -203,14 +203,12 @@ _INDEX_PATH = os.path.abspath(
 # Startup Synchronization Check (Issue #361)
 verify_and_repair_index(_INDEX_PATH)
 
-from streamlit_tour import Tour
-
 try:
-
     from streamlit_tour import Tour
 except Exception:
     Tour = None
 
+try:
     from src.utils.google_drive import import_from_google_drive  # type: ignore
 except Exception:
     import_from_google_drive = None
