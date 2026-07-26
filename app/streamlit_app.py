@@ -177,7 +177,10 @@ from src.api.app import app as fastapi_app
 
 
 def _start_api_server():
-    uvicorn.run(fastapi_app, host="0.0.0.0", port=8000, log_level="warning")
+    try:
+        uvicorn.run(fastapi_app, host="0.0.0.0", port=8000, log_level="warning")
+    except Exception:
+        pass
 
 
 threading.Thread(target=_start_api_server, daemon=True).start()
