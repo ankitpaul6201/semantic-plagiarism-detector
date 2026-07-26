@@ -39,11 +39,18 @@ except ImportError:
     _ph = None
 
 
-def _connect() -> sqlite3.Connection:
-    return sqlite3.connect(_DB_PATH, check_same_thread=False)
+# Database setup
+from src.db.migrations import migrate_auth_database
 
+_DB_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "users.db")
+)
 
 VALID_ROLES = {"admin", "teacher"}
+
+
+def _connect() -> sqlite3.Connection:
+    return sqlite3.connect(_DB_PATH, check_same_thread=False)
 
 
 def _hash_password(password: str) -> str:
