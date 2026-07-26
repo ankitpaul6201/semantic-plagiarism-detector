@@ -322,21 +322,20 @@ def verify_user(username: str, password: str) -> bool:
     Supports both Argon2 and legacy bcrypt hashes, automatically migrating 
     bcrypt hashes to Argon2 upon successful login.
     """
-    username = _validate_username(username)
-    password = _validate_password(password)
+    try:
+        username = _validate_username(username)
+        password = _validate_password(password)
+    except ValueError:
+        return False
 
-
-def get_2fa_status(username: str) -> tuple[bool, str | None]:
-    """Return (two_factor_enabled, otp_secret) for a user."""
     with _connect() as conn:
         row = conn.execute(
-            "SELECT two_factor_enabled, otp_secret FROM users WHERE username = ?",
+            "SELECT password FROM users WHERE username = ?",
             (username.lower(),),
         ).fetchone()
-    if not row:
-        return False, None
-    return bool(row[0]), row[1]
 
+    if not row:
+        return False
 
     stored_hash = row[0]
 
@@ -360,6 +359,24 @@ def get_2fa_status(username: str) -> tuple[bool, str | None]:
             return False
 
     return False
+
+
+def get_2fa_status(username: str) -> tuple[bool, str | None]:
+    """Return (two_factor_enabled, otp_secret) for a user."""
+    if not username:
+        return False, None
+    try:
+        with _connect() as conn:
+            row = conn.execute(
+                "SELECT two_factor_enabled, otp_secret FROM users WHERE username = ?",
+                (username.lower(),),
+            ).fetchone()
+        if not row:
+            return False, None
+        return bool(row[0]), row[1]
+    except Exception:
+        return False, None
+
 
 def enable_2fa(username: str, secret: str) -> None:
     """Enable 2FA for a user and store their OTP secret."""
