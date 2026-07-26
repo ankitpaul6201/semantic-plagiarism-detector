@@ -32,6 +32,7 @@ import pandas as pd
 import streamlit as st
 
 from app.components.faiss_results import faiss_results_dataframe
+from app.components.queue_status import render_queue_status_table
 from src.security.metadata_stripper import strip_exif_metadata
 from src.utils.filename import sanitize_filename, unique_filename
 
@@ -1850,6 +1851,19 @@ if not st.session_state.authenticated:
                 unsafe_allow_html=True,
             )
             st.stop()
+
+    # Render File Processing Queue Order Table (#616)
+    queued_files = list(file_bytes_dict.keys())
+    if url_filename and url_filename not in queued_files:
+        queued_files.append(url_filename)
+
+    is_pipeline_completed = st.session_state.analysis_results is not None
+    render_queue_status_table(
+        file_names=queued_files,
+        failed_files=st.session_state.failed_documents,
+        is_processing=False,
+        is_completed=is_pipeline_completed,
+    )
 
     st.markdown("### 📝 Set Document Metadata")
     col1, col2 = st.columns(2)
