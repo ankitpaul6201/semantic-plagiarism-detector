@@ -244,6 +244,16 @@ if "pdf_passwords" not in st.session_state:
     st.session_state.pdf_passwords = {}
 if "lang" not in st.session_state:
     st.session_state.lang = "en"
+if "url_text" not in st.session_state:
+    st.session_state.url_text = None
+if "url_filename" not in st.session_state:
+    st.session_state.url_filename = None
+if "drive_files_dict" not in st.session_state:
+    st.session_state.drive_files_dict = {}
+if "failed_documents" not in st.session_state:
+    st.session_state.failed_documents = {}
+if "analysis_results" not in st.session_state:
+    st.session_state.analysis_results = None
 
 # -----------------------------------------------------------------------------
 # Sidebar Settings Configuration
@@ -2717,14 +2727,15 @@ if not st.session_state.authenticated:
 
         st.subheader("🗺️ Similarity Heatmap")
 
-        heatmap_fig = plot_similarity_heatmap(
-            active_sim_df,
-            title="Document Semantic Similarity",
-            threshold=threshold,
-            theme_colors=get_colors(),
-            cmap=heatmap_cmap,  # Dynamic colormap support (#186)
-        )
-        st.pyplot(heatmap_fig, use_container_width=True)
+        if active_sim_df is not None:
+            heatmap_fig = plot_similarity_heatmap(
+                active_sim_df,
+                title="Document Semantic Similarity",
+                threshold=threshold,
+                theme_colors=get_colors(),
+                cmap=heatmap_cmap,  # Dynamic colormap support (#186)
+            )
+            st.pyplot(heatmap_fig, use_container_width=True)
 
         # ══ TAB 5: PAIR DRILL-DOWN ══════════════════════════════════════════════════
 
@@ -3147,7 +3158,7 @@ if not st.session_state.authenticated:
         st.write("---")
         st.subheader("🔐 Two-Factor Authentication (2FA)")
 
-        current_user = st.session_state.get("username", "admin")
+        current_user = st.session_state.get("username") or "admin"
         enabled, otp_secret = get_2fa_status(current_user)
 
         if enabled:

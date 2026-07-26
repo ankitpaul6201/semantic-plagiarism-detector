@@ -18,9 +18,9 @@ class ProcessingTimer:
             end = time.perf_counter()
             self._active_timers -= 1
             self.durations.append(end - start)
-"""Helpers for estimating and formatting document processing time."""
 
-from __future__ import annotations
+
+"""Helpers for estimating and formatting document processing time."""
 
 import math
 from collections.abc import Iterable

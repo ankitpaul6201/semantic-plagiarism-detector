@@ -85,6 +85,8 @@ def translate_text(
 
     return translated_text
 
+
+"""
 Translation manager for dynamic UI internationalization (i18n).
 """
 
