@@ -28,21 +28,15 @@ import os
 import sqlite3
 
 import bcrypt
-from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError, VerifyMismatchError
-
-# Database setup
-from src.db.migrations import migrate_auth_database
-
-_DB_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "users.db")
-)
-
-
-VALID_ROLES = {"admin", "teacher"}
-
-# Initialize Argon2 password hasher
-_ph = PasswordHasher()
+try:
+    from argon2 import PasswordHasher
+    from argon2.exceptions import VerificationError, VerifyMismatchError
+    _ph = PasswordHasher()
+except ImportError:
+    PasswordHasher = None
+    VerificationError = Exception
+    VerifyMismatchError = Exception
+    _ph = None
 
 
 def _connect() -> sqlite3.Connection:
